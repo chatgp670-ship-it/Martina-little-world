@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05060b">
+<title>23 · 06 — Our Little Universe</title>
+<style>
+:root{
+  --bg:#05060a;--ink:#f7f6fb;--muted:#a8a9b7;--soft:#73778a;
+  --line:rgba(255,255,255,.12);--glass:rgba(255,255,255,.045);
+  --aqua:#91e5f8;--violet:#bcaeff;--rose:#f2bfd9;
+  --ease:cubic-bezier(.2,.8,.2,1)
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit}
+button:focus-visible{outline:1px solid var(--aqua);outline-offset:5px}
+#bar{position:fixed;z-index:1000;top:0;left:0;width:0;height:2px;background:linear-gradient(90deg,var(--aqua),var(--violet),var(--rose));box-shadow:0 0 20px rgba(150,220,255,.5);transition:width .9s var(--ease)}
+.grain{position:fixed;inset:0;z-index:999;pointer-events:none;opacity:.035;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")}
+.scene{position:absolute;inset:0;padding:30px 18px;display:grid;place-items:center;overflow:auto;scrollbar-width:none;opacity:0;pointer-events:none;transform:translateY(18px) scale(.988);transition:opacity .75s ease,transform .9s var(--ease)}
+.scene::-webkit-scrollbar{display:none}
+.scene.active{opacity:1;pointer-events:auto;transform:none}
+.wrap{position:relative;width:min(1180px,100%);text-align:center;z-index:2}
+.eyebrow{text-transform:uppercase;letter-spacing:.3em;font-size:9px;color:#9d9eb1;font-weight:700;margin-bottom:18px}
+h1,h2,h3{margin:0;letter-spacing:-.065em;font-weight:650}
+h1{font-size:clamp(62px,13vw,150px);line-height:.83}
+h2{font-size:clamp(39px,6.5vw,78px);line-height:.93}
+p{max-width:670px;margin:18px auto;color:var(--muted);line-height:1.85;font-size:15px}
+.micro{font-size:10px;color:var(--soft);letter-spacing:.08em}
+.cta{margin-top:24px;padding:13px 20px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.055);color:#fff;cursor:pointer;backdrop-filter:blur(18px);transition:.3s var(--ease)}
+.cta:hover{transform:translateY(-3px);background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.28)}
+.cta.primary{background:#fff;color:#08090f;border-color:#fff;font-weight:700}
+.cta:disabled{opacity:.55;cursor:default;transform:none}
+.glow{position:absolute;width:min(65vw,850px);height:min(65vw,850px);border-radius:50%;filter:blur(120px);opacity:.12;background:#7864ff;pointer-events:none}
+.glow.one{left:-30%;top:-35%}.glow.two{right:-30%;bottom:-35%;background:#3bcce8}
+.hero-photo{width:min(340px,78vw);height:min(500px,60vh);margin:30px auto 0;border-radius:34px;overflow:hidden;border:1px solid var(--line);box-shadow:0 45px 120px rgba(0,0,0,.5)}
+.hero-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.words{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin:28px auto 0;max-width:700px}
+.word{padding:10px 15px;border:1px solid var(--line);border-radius:999px;background:var(--glass);color:#dedcf0;font-size:13px}
+.word.special{color:#fff;border-color:rgba(255,255,255,.2)}
+.date{margin-top:24px;font-size:10px;letter-spacing:.35em;color:#74788d}
+.ocean{max-width:720px;margin:34px auto 0;display:grid;grid-template-columns:1fr;gap:18px}
+.o-card{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:30px;background:#0a0d13;height:430px}
+.o-card.big{height:520px}
+.o-card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.2s var(--ease),filter .8s}
+.o-card:hover img{transform:scale(1.035);filter:saturate(1.08)}
+.o-card:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.82))}
+.o-label{position:absolute;z-index:2;left:18px;bottom:16px;text-align:left}
+.o-label strong{display:block;font-size:15px}.o-label span{font-size:10px;color:#b5b6c3}
+.collection{max-width:1120px;margin:22px auto 0;display:flex;justify-content:center;flex-wrap:wrap;gap:9px}
+.pet{padding:9px 13px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.035);font-size:11px;color:#bfc0cb}
+.pet b{color:#fff;font-weight:650}
+.max-memory{max-width:1050px;margin:28px auto 0;display:grid;grid-template-columns:.8fr 1.2fr;gap:14px;align-items:stretch}
+.max-photo{width:min(390px,88vw);height:500px;min-height:0;margin:auto;border-radius:30px;overflow:hidden;border:1px solid var(--line);position:relative}
+.max-photo img{width:100%;height:100%;object-fit:cover}
+.max-photo:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.8))}
+.max-photo .tag{position:absolute;z-index:2;left:20px;bottom:17px;font-size:11px;letter-spacing:.08em}
+.max-copy{display:flex;flex-direction:column;justify-content:center;text-align:left;padding:30px;border:1px solid var(--line);border-radius:30px;background:linear-gradient(145deg,rgba(255,255,255,.06),rgba(255,255,255,.025))}
+.max-copy .year{font-size:10px;letter-spacing:.25em;color:#8f92a5;margin-bottom:14px}
+.max-copy h3{font-size:38px}.max-copy p{margin:14px 0 0;text-align:left}
+.art{max-width:700px;margin:34px auto 0;display:flex;flex-direction:column;gap:18px}
+.art-card{height:460px;border:1px solid var(--line);border-radius:30px;overflow:hidden;background:#0c0d12}
+.art-card img{width:100%;height:100%;object-fit:cover;display:block}
+.art-card:nth-child(even){width:88%;margin-left:auto}
+.art-card:nth-child(odd){width:88%;margin-right:auto}
+.art-caption{margin-top:16px;color:#8e91a4;font-size:10px;letter-spacing:.08em}
+.hahloul{max-width:900px;margin:30px auto 0;display:grid;grid-template-columns:.95fr 1.05fr;gap:14px;align-items:center}
+.h-photo{width:min(390px,88vw);height:500px;margin:auto;border-radius:32px;overflow:hidden;border:1px solid var(--line)}
+.h-photo img{width:100%;height:100%;object-fit:cover}
+.h-copy{text-align:left;padding:30px}
+.h-copy p{text-align:left}
+.memory{width:min(680px,100%);margin:30px auto;padding:38px 28px;border:1px solid var(--line);border-radius:32px;background:linear-gradient(145deg,rgba(255,255,255,.065),rgba(255,255,255,.025));box-shadow:0 35px 100px rgba(0,0,0,.35);backdrop-filter:blur(22px)}
+.quote{font-size:clamp(27px,5.5vw,48px);line-height:1.22;letter-spacing:-.045em}
+.status{margin-top:15px;font-size:10px;letter-spacing:.1em;color:#7f8397}
+.sky{position:absolute;inset:0;overflow:hidden}
+.star{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.5;animation:twinkle 3.5s ease-in-out infinite}
+.star.big{width:3px;height:3px;box-shadow:0 0 20px 4px rgba(200,190,255,.55)}
+@keyframes twinkle{50%{opacity:.06;transform:scale(.4)}}
+.sky-core{width:min(920px,92vw);height:380px;margin:25px auto 0;position:relative}
+.orbit{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:320px;height:180px;border:1px solid rgba(255,255,255,.08);border-radius:50%;rotate:-18deg}
+.const{position:absolute;width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 24px 7px rgba(190,180,255,.55);transform:translate(-50%,-50%)}
+.const-line{position:absolute;height:1px;transform-origin:left center;background:linear-gradient(90deg,rgba(255,255,255,.45),rgba(175,160,255,.08))}
+.merge{max-width:680px;margin:30px auto;display:flex;flex-direction:column;gap:18px}
+.merge-card{height:470px;position:relative;border:1px solid var(--line);border-radius:30px;overflow:hidden}
+.merge-card img{width:100%;height:100%;object-fit:cover}
+.merge-card:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.8))}
+.merge-card span{position:absolute;z-index:2;left:18px;bottom:16px;font-size:11px}
+.final-mark{font-size:72px;margin:10px 0 18px;text-shadow:0 0 45px rgba(190,180,255,.25)}
+@media(max-width:760px){
+  .ocean{max-width:92vw;grid-template-columns:1fr;gap:12px}
+  .o-card,.o-card.big{height:390px;border-radius:24px}
+  .max-memory,.hahloul,.merge{grid-template-columns:1fr}
+  .max-photo{min-height:360px}.h-photo{height:360px}
+  .art{grid-template-columns:1fr;grid-auto-rows:360px}
+  .art-card:first-child{grid-row:span 1}
+}
+@media(max-width:480px){
+  .scene{padding:25px 13px}
+  .ocean{gap:8px;grid-template-rows:165px 165px}
+  .o-card{border-radius:20px}.o-label{left:12px;bottom:11px}.o-label span{display:none}
+  .hero-photo{height:370px}
+  .art{gap:12px}
+  .art-card,.art-card:nth-child(even),.art-card:nth-child(odd){width:94%;height:390px}
+  .max-copy,.h-copy{padding:22px}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* CINEMATIC LAYER */
+#sceneCounter{
+  position:fixed;right:24px;top:20px;z-index:120;
+  font-size:10px;letter-spacing:.22em;color:#777b98;
+  opacity:.8
+}
+#dots{
+  position:fixed;left:22px;top:50%;transform:translateY(-50%);
+  z-index:120;display:flex;flex-direction:column;gap:9px
+}
+#dots button{
+  width:5px;height:5px;padding:0;border:0;border-radius:50%;
+  background:rgba(255,255,255,.25);cursor:pointer;transition:.35s
+}
+#dots button.active{height:24px;border-radius:8px;background:#fff}
+.kicker{
+  margin:0 auto 13px;color:#8589a4;font-size:10px;
+  letter-spacing:.24em;text-transform:uppercase
+}
+.scroll-hint{
+  margin-top:34px;font-size:10px;letter-spacing:.18em;
+  color:#6f738b;text-transform:uppercase
+}
+.reveal{
+  opacity:0;transform:translateY(24px);
+  transition:opacity .9s ease .12s,transform 1s cubic-bezier(.2,.8,.2,1)
+}
+.scene.active .reveal{opacity:1;transform:none}
+.scene.active .reveal.d2{transition-delay:.25s}
+.scene.active .reveal.d3{transition-delay:.42s}
+.scene.active .reveal.d4{transition-delay:.6s}
+.divider{
+  width:42px;height:1px;background:rgba(255,255,255,.2);
+  margin:28px auto
+}
+.chapter{
+  color:#676b84;font-size:10px;letter-spacing:.2em;
+  text-transform:uppercase;margin-bottom:10px
+}
+@media(max-width:600px){
+  #dots{left:12px}
+  #sceneCounter{right:14px}
+}
+
+</style>
+</head>
+<body>
+<div id="bar"></div><div class="grain"></div>
+
+<!-- 01 — HER -->
+<section class="scene active" id="intro">
+  <div class="glow one"></div><div class="glow two"></div>
+  <div class="wrap">
+    <div class="eyebrow">23 · 06 — the day our little story began</div>
+    <h1 class="reveal d2">Hello,<br>Martina.</h1>
+    <div class="hero-photo"><img src="martina_childhood.png" alt="Martina as a child"></div>
+    <p>Before I knew you, there was already this little person — quietly becoming the girl I would one day get to know.</p>
+    <div class="words">
+      <span class="word special">ولا</span><span class="word special">dearly</span><span class="word special">ferly</span>
+      <span class="word">the little things</span><span class="word">the silly things</span><span class="word">your way of being you</span>
+    </div>
+    <p class="micro">Some words make sense only because they are ours.</p>
+    <button class="cta primary" onclick="go('herworld')">enter her little world →</button>
+  </div>
+</section>
+
+<!-- 02 — HER WORLD -->
+<section class="scene" id="herworld">
+  <div class="glow two"></div>
+  <div class="wrap">
+    <div class="eyebrow">her world — alive, changing, never finished</div>
+    <h2>A little universe of her own.</h2>
+    <p>Some people have a hobby. Martina somehow built an entire ecosystem.</p>
+    <div class="ocean">
+      <div class="o-card big"><img src="aquarium.jpg" alt="Aquarium"><div class="o-label"><strong>The big stand</strong><span>Oscars above · Abu El-Rous below</span></div></div>
+      <div class="o-card"><img src="oscar1.jpg" alt="Oscar fish"><div class="o-label"><strong>Oscar</strong><span>part of the big stand</span></div></div>
+      <div class="o-card"><img src="betta.jpg" alt="Betta fish"><div class="o-label"><strong>Fighter</strong><span>the smaller stand</span></div></div>
+    </div>
+    <div class="collection">
+      <div class="pet"><b>Miro</b> · Persian cat</div>
+      <div class="pet"><b>Chika</b> · Siamese cat</div>
+      <div class="pet"><b>Juliet</b> · Australian budgie · survivor of 3 Romeos 😂</div>
+      <div class="pet"><b>Loza</b> · Red-eared slider</div>
+      <div class="pet"><b>Blue Power</b> · upstairs</div>
+      <div class="pet"><b>Fighter</b> · downstairs</div>
+      <div class="pet"><b>Hamsters</b> · Russian & Syrian · the experiments 🤡</div>
+    </div>
+    <button class="cta" onclick="go('max')">meet the one who started it all →</button>
+  </div>
+</section>
+
+<!-- 03 — MAX -->
+<section class="scene" id="max">
+  <div class="glow one"></div>
+  <div class="wrap">
+    <div class="eyebrow">a different kind of little world</div>
+    <h2>Max.</h2>
+    <div class="max-memory">
+      <div class="max-photo"><img src="max.jpg" alt="Max, Martina's dog"><div class="tag">FOREVER FRIEND</div></div>
+      <div class="max-copy">
+        <div class="year">2012 → a friendship that stayed</div>
+        <h3>Her childhood friend.</h3>
+        <p>She got Max in 2012. He grew up beside her, became part of her childhood, and sadly left too soon.</p>
+        <p>Some friends don't disappear when they are gone. They simply become part of the story forever.</p>
+      </div>
+    </div>
+    <button class="cta" onclick="go('art')">there is another world she makes →</button>
+  </div>
+</section>
+
+<!-- 04 — HER ART -->
+<section class="scene" id="art">
+  <div class="glow two"></div>
+  <div class="wrap">
+    <div class="eyebrow">not only a world she keeps — a world she creates</div>
+    <h2>Then she draws.</h2>
+    <p>And suddenly, the little universe exists on paper too.</p>
+    <div class="art">
+      <div class="art-card"><img src="drawing_portrait_dark.jpg" alt="Martina's drawing"></div>
+      <div class="art-card"><img src="drawing_red.jpg" alt="Martina's drawing"></div>
+      <div class="art-card"><img src="drawing_kiss.jpg" alt="Martina's drawing"></div>
+      <div class="art-card"><img src="drawing_turtleneck.jpg" alt="Martina's drawing"></div>
+      <div class="art-card"><img src="drawing_blue_child.jpg" alt="Martina's drawing"></div>
+    </div>
+    <div class="art-caption">Her ocean is real. Her art is real. Both are pieces of the same person.</div>
+    <button class="cta" onclick="go('hahloul')">now, a small piece of my world →</button>
+  </div>
+</section>
+
+<!-- 05 — HAHLoul -->
+<section class="scene" id="hahloul">
+  <div class="glow one"></div>
+  <div class="wrap">
+    <div class="eyebrow">my world — just one small resident</div>
+    <h2>And this is Hahloul.</h2>
+    <div class="hahloul">
+      <div class="h-photo"><img src="cat.jpg" alt="Hahloul the cat"></div>
+      <div class="h-copy">
+        <div class="eyebrow" style="text-align:left">not a fish · definitely a cat</div>
+        <h3>A little piece of my side of the universe.</h3>
+        <p>Her world has oceans and little creatures. Mine has a cat called Hahloul — and, somewhere beyond him, a sky full of stars.</p>
+      </div>
+    </div>
+    <button class="cta primary" onclick="go('memory')">there is one tiny memory →</button>
+  </div>
+</section>
+
+<!-- 06 — MEMORY -->
+<section class="scene" id="memory">
+  <div class="glow one"></div>
+  <div class="wrap">
+    <div class="eyebrow">one sentence · one song · ten seconds</div>
+    <h2>“بتحب يا فمفوم؟”</h2>
+    <div class="memory">
+      <div class="quote">Some memories are only ten seconds long.</div>
+      <p>This one made it into my little universe anyway.</p>
+      <button class="cta primary" id="memoryBtn" onclick="playMemory()">▶ play 00:20 — 00:30</button>
+      <div class="status" id="memoryStatus">يمكن حبيت · selected moment</div>
+    </div>
+    <button class="cta" id="memoryContinue" onclick="stopMemoryAndGo()">continue →</button>
+  </div>
+</section>
+
+<!-- 07 — HIS UNIVERSE -->
+<section class="scene" id="sky">
+  <div class="sky" id="stars"></div>
+  <div class="wrap">
+    <div class="eyebrow">my little universe — astronomy, stars & the quiet sky</div>
+    <h2>And this is where I live.</h2>
+    <p>Not in an aquarium. Not on paper. Somewhere above all of it — in the stars.</p>
+    <div class="sky-core" id="skyCore"><div class="orbit"></div></div>
+    <button class="cta primary" id="canonBtn" onclick="startCanon()">✦ let the sky begin</button>
+    <p class="micro" id="canonStatus">Canon in D</p>
+  </div>
+</section>
+
+<!-- 08 — MERGE -->
+<section class="scene" id="merge">
+  <div class="sky" id="stars2"></div>
+  <div class="wrap">
+    <div class="eyebrow">two little universes</div>
+    <h2>Your ocean.<br>My sky.</h2>
+    <div class="merge">
+      <div class="merge-card"><img src="aquarium.jpg" alt="Her ocean"><span>her world · the water</span></div>
+      <div class="merge-card"><img src="martina_childhood.png" alt="Martina"><span>the person behind it all</span></div>
+    </div>
+    <p>Different worlds. Different little stories. But somehow, they found a way to meet.</p>
+    <button class="cta primary" onclick="go('final')">one last thing →</button>
+  </div>
+</section>
+
+<!-- 09 — FINAL -->
+<section class="scene" id="final">
+  <div class="glow one"></div><div class="glow two"></div>
+  <div class="wrap">
+    <div class="eyebrow">23 · 06</div>
+    <div class="final-mark">✦</div>
+    <h2>I won't turn this into a confession.</h2>
+    <p>Not today.</p>
+    <div class="memory">
+      <div class="quote">I just wanted you to know that your little world became one of my favorite places to visit.</div>
+      <p>And maybe that's enough for now.</p>
+      <div class="date">23 · 06 — THE FIRST DAY WE TALKED</div>
+      <button class="cta primary" onclick="go('letter')">keep this little universe ✦</button>
+    </div>
+  </div>
+</section>
+
+<audio id="memoryAudio" preload="metadata" src="yimken_habeit_memory.mp3"></audio>
+<audio id="canonAudio" preload="metadata" src="canon_in_d_memory.mp3"></audio>
+
+<script>
+const order=[
+  "intro","world","aquarium","memory","words",
+  "merge","constellation","final","letter","end"
+];
+let current="intro";
+function go(id){
+  if(id===current)return;
+  document.getElementById(current)?.classList.remove("active");
+  document.getElementById(id)?.classList.add("active");
+  current=id;
+  const i=order.indexOf(id);
+  document.getElementById("bar").style.width=(i/(order.length-1))*100+"%";
+}
+
+function makeStars(id,n){
+  const root=document.getElementById(id);
+  for(let i=0;i<n;i++){
+    const s=document.createElement("i");
+    s.className="star"+(Math.random()>.9?" big":"");
+    s.style.left=Math.random()*100+"%";
+    s.style.top=Math.random()*100+"%";
+    s.style.animationDelay=Math.random()*4+"s";
+    root.appendChild(s);
+  }
+}
+makeStars("stars",130); makeStars("stars2",160);
+
+const skyPts=[[13,65],[26,42],[42,55],[56,28],[71,43],[83,68],[63,76],[45,68]];
+const skyBox=document.getElementById("skyCore");
+skyPts.forEach((p,i)=>{
+  const d=document.createElement("i");
+  d.className="const";d.style.left=p[0]+"%";d.style.top=p[1]+"%";skyBox.appendChild(d);
+  if(i){
+    const q=skyPts[i-1],dx=p[0]-q[0],dy=p[1]-q[1];
+    const l=document.createElement("i");l.className="const-line";
+    l.style.left=q[0]+"%";l.style.top=q[1]+"%";
+    l.style.width=Math.hypot(dx,dy)+"%";
+    l.style.transform=`rotate(${Math.atan2(dy,dx)}rad)`;
+    skyBox.appendChild(l);
+  }
+});
+
+const memoryAudio=document.getElementById("memoryAudio");
+const memoryBtn=document.getElementById("memoryBtn");
+let memoryPlaying=false;
+function playMemory(){
+  memoryAudio.pause();
+  memoryAudio.currentTime=20;
+  memoryAudio.play().then(()=>{
+    memoryPlaying=true;
+    memoryBtn.textContent="■ playing 00:20 — 00:30";
+    document.getElementById("memoryStatus").textContent="يمكن حبيت · just this moment";
+  }).catch(()=>{
+    document.getElementById("memoryStatus").textContent="tap again to play";
+  });
+}
+function stopMemoryAndGo(){
+  memoryAudio.pause();
+  memoryPlaying=false;
+  memoryBtn.textContent="▶ play 00:20 — 00:30";
+  go("sky");
+}
+memoryAudio.addEventListener("timeupdate",()=>{
+  if(memoryPlaying && memoryAudio.currentTime>=30){
+    memoryAudio.pause(); memoryAudio.currentTime=20; memoryPlaying=false;
+    memoryBtn.textContent="▶ play 00:20 — 00:30";
+    document.getElementById("memoryStatus").textContent="يمكن حبيت · selected moment";
+  }
+});
+
+const canon=document.getElementById("canonAudio");
+let canonStarted=false;
+function startCanon(){
+  if(canonStarted)return;
+  canonStarted=true;
+  const b=document.getElementById("canonBtn");
+  b.disabled=true;b.textContent="✦ the sky is opening…";
+  canon.currentTime=0;
+  canon.play().catch(()=>{});
+  document.getElementById("canonStatus").textContent="Canon in D · stay with the stars";
+  setTimeout(()=>go("merge"),9000);
+}
+function finish(){
+  document.body.innerHTML=`<main style="min-height:100svh;display:grid;place-items:center;text-align:center;padding:28px;background:radial-gradient(circle at 50% 35%,#211936,#070810 58%,#03040a);color:white;font-family:system-ui"><div><div style="font-size:74px;text-shadow:0 0 40px rgba(190,180,255,.45)">✦</div><div style="font-size:10px;letter-spacing:.32em;color:#a7a8bb;text-transform:uppercase">23 · 06</div><h1 style="font-size:clamp(42px,9vw,82px);letter-spacing:-.06em;margin:18px 0">To be continued.</h1><p style="color:#a7a8b8;line-height:1.8">Some little universes are better left with another chapter.</p></div></main>`;
+}
+</script>
+</body>
+</html>
